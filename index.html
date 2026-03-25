@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COFFEE — Study Kiosk</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --paper: #f5f0e8;
+  --paper2: #ede7d9;
+  --paper3: #ddd4c0;
+  --ink: #1a1710;
+  --ink2: #3a3224;
+  --ink3: #5e5444;
+  --ink4: #8a7e6e;
+  --sage: #5a6b4e;
+  --rust: #b0663a;
+  --gold: #9a7820;
+  --counter: #2a2520;
+  --wood: #5c3d1e;
+  --warm: #c8a870;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+  font-family: 'Courier Prime', monospace;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    repeating-linear-gradient(transparent, transparent 59px, rgba(26,23,16,0.06) 59px, rgba(26,23,16,0.06) 60px),
+    repeating-linear-gradient(90deg, transparent, transparent 59px, rgba(26,23,16,0.04) 59px, rgba(26,23,16,0.04) 60px);
+}
+
+/* floor */
+body::after {
+  content: '';
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  height: 100px;
+  pointer-events: none;
+  z-index: 0;
+  border-top: 2px solid rgba(26,23,16,0.18);
+  background: repeating-linear-gradient(90deg,
+    transparent 0, transparent 79px,
+    rgba(26,23,16,0.07) 79px, rgba(26,23,16,0.07) 80px
+  );
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 54px;
+  background: var(--counter);
+  border-bottom: 3px solid var(--wood);
+  display: flex;
+  align-items: center;
+  padding: 0 1.2rem;
+  gap: 0.8rem;
+  z-index: 1000;
+}
+.brand {
+  font-family: 'Special Elite', serif;
+  font-size: 1.4rem;
+  letter-spacing: 0.15em;
+  color: var(--paper);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.navlinks {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  gap: 2px;
+}
+.nl {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #a89e8a;
+  background: transparent;
+  border: none;
+  padding: 0.3rem 0.8rem;
+  cursor: pointer;
+  border-radius: 2px;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.nl:hover { color: var(--paper); background: rgba(255,255,255,0.1); }
+.nl.active { color: var(--counter); background: var(--warm); font-weight: 700; }
+.coin-pill {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 1.5px solid var(--warm);
+  padding: 0.2rem 0.65rem;
+  white-space: nowrap;
+}
+.coin-pill .num { font-family: 'Special Elite', serif; font-size: 1.1rem; color: var(--warm); }
+.coin-pill .lbl { font-size: 0.6rem; color: #a89e8a; letter-spacing: 0.08em; text-transform: uppercase; }
+
+/* ── PAGES ── */
+.pages { position: relative; z-index: 10; margin-top: 54px; }
+.page { display: none; }
+.page.active { display: block; animation: fadein 0.3s ease; }
+@keyframes fadein { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+
+/* ── SHARED LAYOUT ── */
+.wrap { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+.pg-title {
+  font-family: 'Special Elite', serif;
+  font-size: 1.8rem;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  margin-bottom: 0.25rem;
+}
+.pg-sub {
+  font-style: italic;
+  font-size: 0.78rem;
+  color: var(--ink4);
+  margin-bottom: 1.4rem;
+}
+
+/* ── CARD ── */
+.card {
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  padding: 1.25rem;
+  position: relative;
+}
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(26,23,16,0.12);
+  pointer-events: none;
+}
+.card-ttl {
+  font-family: 'Special Elite', serif;
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin-bottom: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.card-ttl::after { content: ''; flex: 1; height: 1px; background: var(--paper3); }
+
+/* ── BUTTONS ── */
+.btn {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.76rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid var(--ink);
+  padding: 0.42rem 1rem;
+  cursor: pointer;
+  transition: all 0.18s;
+  display: inline-block;
+}
+.btn:hover, .btn.primary { background: var(--ink); color: var(--paper); }
+.btn.full { width: 100%; text-align: center; margin-top: 0.5rem; display: block; }
+
+/* ══════════════════
+   HOME
+══════════════════ */
+#pg-home {
+  min-height: calc(100vh - 54px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 1.5rem 0;
+}
+.home-eyebrow {
+  font-size: 0.68rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  margin-bottom: 0.5rem;
+}
+.home-title {
+  font-family: 'Special Elite', serif;
+  font-size: clamp(3.5rem, 12vw, 8rem);
+  letter-spacing: 0.06em;
+  color: var(--ink);
+  line-height: 0.9;
+  margin-bottom: 0.5rem;
+}
+.home-title .accent { color: var(--rust); }
+.home-rule { width: 360px; max-width: 90%; height: 2px; background: var(--ink); margin: 0.9rem auto; }
+.home-sub {
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--ink3);
+  margin-bottom: 2rem;
+  line-height: 1.7;
+}
+.home-cta { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; margin-bottom: 3rem; }
+.home-cta .btn { font-size: 0.8rem; padding: 0.55rem 1.6rem; }
+
+.feat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 2px solid var(--ink);
+  max-width: 780px;
+  width: 100%;
+}
+@media (max-width: 600px) { .feat-grid { grid-template-columns: 1fr 1fr; } }
+.feat {
+  padding: 1.3rem 1rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  border-right: 1px solid var(--ink);
+}
+.feat:last-child { border-right: none; }
+@media (max-width: 600px) {
+  .feat:nth-child(2) { border-right: none; }
+  .feat { border-bottom: 1px solid var(--ink); }
+  .feat:nth-child(3), .feat:last-child { border-bottom: none; }
+}
+.feat:hover { background: var(--ink); }
+.feat:hover .feat-ico, .feat:hover .feat-name, .feat:hover .feat-desc { color: var(--paper) !important; }
+.feat-ico { font-size: 1.8rem; display: block; margin-bottom: 0.5rem; }
+.feat-name { font-family: 'Special Elite', serif; font-size: 0.9rem; color: var(--ink); margin-bottom: 0.25rem; }
+.feat-desc { font-style: italic; font-size: 0.68rem; color: var(--ink4); line-height: 1.4; }
+
+.home-quote {
+  background: var(--ink);
+  color: var(--paper);
+  width: 100%;
+  padding: 1.1rem;
+  font-family: 'Special Elite', serif;
+  font-size: 0.95rem;
+  letter-spacing: 0.04em;
+  margin-top: 0;
+}
+
+/* ══════════════════
+   CAFÉ
+══════════════════ */
+.cafe-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+@media (max-width: 660px) { .cafe-grid { grid-template-columns: 1fr; } }
+
+.menu-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+
+.mcard {
+  background: var(--paper2);
+  border: 2px solid var(--ink3);
+  padding: 0.7rem 0.45rem;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.18s;
+  position: relative;
+  user-select: none;
+}
+.mcard:not(.locked):not(.ordering):not(.served):hover {
+  border-color: var(--ink);
+  background: var(--paper);
+  transform: translateY(-2px);
+  box-shadow: 0 3px 0 var(--paper3);
+}
+.mcard.locked { opacity: 0.45; cursor: not-allowed; }
+.mcard.ordering { border-color: var(--rust); background: #f7ede5; animation: blink 1s ease infinite; }
+.mcard.served { border-color: var(--sage); background: #edf2ea; cursor: default; }
+@keyframes blink { 0%,100% { border-color: var(--rust); } 50% { border-color: var(--gold); } }
+
+.mcard .me { font-size: 1.5rem; display: block; margin-bottom: 0.18rem; }
+.mcard .mn { font-style: italic; font-size: 0.63rem; color: var(--ink3); display: block; margin-bottom: 0.15rem; }
+.mcard .mc { font-family: 'Special Elite', serif; font-size: 0.8rem; color: var(--gold); }
+.mcard.locked .mc { color: var(--ink4); }
+.mcard.served .mc { font-style: italic; font-size: 0.65rem; color: var(--sage); }
+.lock-ico { position: absolute; top: 3px; right: 4px; font-size: 0.55rem; color: var(--ink4); }
+.need-coins { font-size: 0.54rem; color: var(--rust); font-style: italic; display: block; margin-top: 0.08rem; }
+
+/* order strip */
+.order-strip {
+  display: none;
+  margin-top: 0.75rem;
+  background: var(--paper2);
+  border: 2px dashed var(--ink3);
+  padding: 1rem;
+  text-align: center;
+}
+.order-strip.visible { display: block; }
+.os-emoji { font-size: 2.2rem; display: block; margin-bottom: 0.3rem; animation: popin 0.5s ease; }
+@keyframes popin { 0% { transform:scale(0.2); opacity:0; } 70% { transform:scale(1.1); } 100% { transform:scale(1); opacity:1; } }
+.os-text { font-style: italic; font-size: 0.8rem; color: var(--ink3); margin-bottom: 0.55rem; }
+.os-bar-wrap { height: 4px; background: var(--paper3); margin-bottom: 0.65rem; overflow: hidden; }
+.os-bar { height: 100%; background: var(--rust); width: 0; transition: width 3s linear; }
+.os-seat-btn {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--ink);
+  border: none;
+  padding: 0.5rem 1.3rem;
+  cursor: pointer;
+  width: 100%;
+  display: none;
+  transition: background 0.18s;
+}
+.os-seat-btn:hover { background: var(--ink2); }
+
+/* seat box */
+.no-seat-msg { font-style: italic; font-size: 0.8rem; color: var(--ink4); text-align: center; padding: 0.9rem 0; }
+.seat-box { background: var(--paper2); border: 1px solid var(--paper3); padding: 0.9rem; }
+.seat-row { display: flex; align-items: center; gap: 0.65rem; margin-bottom: 0.5rem; }
+.seat-emoji { font-size: 1.7rem; }
+.seat-name { font-family: 'Special Elite', serif; font-size: 0.92rem; color: var(--ink); }
+.seat-sub { font-style: italic; font-size: 0.68rem; color: var(--ink4); }
+
+/* earn rows */
+.earn-item {
+  display: flex; align-items: center; gap: 0.65rem;
+  padding: 0.42rem 0.5rem;
+  background: var(--paper2); border: 1px solid var(--paper3);
+  margin-bottom: 0.42rem;
+}
+.earn-item:last-child { margin-bottom: 0; }
+.earn-item .ei { font-size: 1rem; flex-shrink: 0; }
+.earn-item .et { font-size: 0.75rem; color: var(--ink2); }
+.earn-item .ev { font-style: italic; font-size: 0.63rem; color: var(--sage); }
+
+/* history */
+.hist-list { max-height: 160px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.3rem; }
+.hist-item {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.3rem 0.45rem;
+  background: var(--paper2); border: 1px solid var(--paper3);
+  font-size: 0.72rem; color: var(--ink3);
+}
+.hist-item .he { font-size: 0.95rem; flex-shrink: 0; }
+.hist-item .hn { flex: 1; font-style: italic; }
+.hist-item .ht { font-size: 0.62rem; color: var(--ink4); }
+
+/* ══════════════════
+   STUDY
+══════════════════ */
+.study-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 1.25rem; }
+@media (max-width: 680px) { .study-grid { grid-template-columns: 1fr; } }
+
+/* locked state */
+.timer-locked { text-align: center; padding: 2.5rem 1rem; }
+.lock-cat { font-size: 3rem; display: block; margin-bottom: 0.65rem; opacity: 0.45; }
+.lock-text { font-style: italic; font-size: 0.88rem; color: var(--ink4); line-height: 1.7; margin-bottom: 1rem; }
+
+/* active timer */
+.timer-active { display: none; }
+.timer-active.show { display: block; }
+
+.mode-bar { display: flex; border: 2px solid var(--ink); margin-bottom: 1.1rem; }
+.mode-btn {
+  flex: 1;
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink4);
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--ink);
+  padding: 0.3rem 0.3rem;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.mode-btn:last-child { border-right: none; }
+.mode-btn.active, .mode-btn:hover { background: var(--ink); color: var(--paper); }
+
+.timer-center { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+
+.ring-wrap { position: relative; width: 170px; height: 170px; }
+.ring-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring-track { fill: none; stroke: var(--paper3); stroke-width: 6; }
+.ring-fill {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 6;
+  stroke-linecap: square;
+  transition: stroke-dashoffset 1s linear, stroke 0.4s;
+}
+.ring-fill.break { stroke: var(--sage); }
+.ring-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); text-align: center; }
+.ring-digits { font-family: 'Special Elite', serif; font-size: 2.5rem; color: var(--ink); letter-spacing: 0.05em; line-height: 1; }
+.ring-label { font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink4); margin-top: 0.18rem; }
+.ring-cat { position: absolute; top: -15px; right: 2px; font-size: 1.1rem; animation: catbob 4s ease-in-out infinite; }
+@keyframes catbob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+.timer-ctrl { display: flex; gap: 0.5rem; }
+
+.dots-row { display: flex; align-items: center; gap: 0.4rem; }
+.dot {
+  width: 10px; height: 10px;
+  border: 2px solid var(--ink4);
+  background: transparent;
+  transition: all 0.3s;
+}
+.dot.done { background: var(--ink); border-color: var(--ink); }
+.dot.current { border-color: var(--rust); box-shadow: 0 0 0 2px rgba(176,102,58,0.25); }
+.dots-label { font-size: 0.63rem; color: var(--ink4); margin-left: 0.2rem; font-style: italic; }
+
+.drink-badge {
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  background: var(--paper2); border: 1px solid var(--paper3);
+  padding: 0.28rem 0.65rem;
+  font-style: italic; font-size: 0.72rem; color: var(--ink3);
+}
+.earn-hint { font-style: italic; font-size: 0.66rem; color: var(--sage); text-align: center; }
+
+/* goals */
+.goal-list { display: flex; flex-direction: column; gap: 0.4rem; }
+.goal-item {
+  display: flex; align-items: flex-start; gap: 0.55rem;
+  padding: 0.5rem 0.55rem;
+  background: var(--paper2); border: 1px solid var(--paper3);
+  cursor: pointer; transition: all 0.18s; user-select: none;
+}
+.goal-item:hover:not(.done) { border-color: var(--ink3); }
+.goal-item.done { background: #edf2ea; border-color: #a8c4a0; cursor: default; }
+.goal-check {
+  width: 14px; height: 14px;
+  border: 2px solid var(--ink3);
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.55rem; color: transparent;
+  transition: all 0.22s; margin-top: 1px;
+}
+.goal-item.done .goal-check { background: var(--sage); border-color: var(--sage); color: #fff; }
+.goal-text { font-size: 0.77rem; color: var(--ink2); flex: 1; line-height: 1.35; }
+.goal-item.done .goal-text { text-decoration: line-through; color: var(--ink4); }
+.goal-reward { font-family: 'Special Elite', serif; font-size: 0.78rem; color: var(--gold); flex-shrink: 0; }
+.goal-item.done .goal-reward { color: var(--ink4); text-decoration: line-through; font-size: 0.65rem; }
+
+.goal-add { display: flex; gap: 0.38rem; margin-top: 0.75rem; }
+.goal-inp {
+  flex: 1;
+  font-family: 'Courier Prime', monospace;
+  font-style: italic; font-size: 0.76rem;
+  color: var(--ink); background: var(--paper2);
+  border: 2px solid var(--paper3);
+  padding: 0.38rem 0.6rem; outline: none;
+  transition: border-color 0.18s;
+}
+.goal-inp:focus { border-color: var(--ink3); }
+.goal-inp::placeholder { color: var(--ink4); }
+.goal-add-btn {
+  font-family: 'Courier Prime', monospace;
+  font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase;
+  background: var(--ink); color: var(--paper);
+  border: none; padding: 0.38rem 0.7rem; cursor: pointer; white-space: nowrap;
+  transition: background 0.18s;
+}
+.goal-add-btn:hover { background: var(--ink2); }
+
+/* ══════════════════
+   NOTES
+══════════════════ */
+.notes-layout { display: grid; grid-template-columns: 185px 1fr; gap: 1.25rem; min-height: 480px; }
+@media (max-width: 580px) { .notes-layout { grid-template-columns: 1fr; } }
+
+.nb-sidebar { background: var(--paper); border: 2px solid var(--ink); padding: 1rem; position: relative; }
+.nb-sidebar::after { content:''; position:absolute; inset:4px; border:1px solid rgba(26,23,16,0.1); pointer-events:none; }
+.nb-page-list { display: flex; flex-direction: column; gap: 0.28rem; margin-top: 0.3rem; }
+.nb-pg {
+  font-style: italic; font-size: 0.75rem; color: var(--ink3);
+  padding: 0.38rem 0.55rem;
+  cursor: pointer; transition: all 0.18s;
+  display: flex; align-items: center; gap: 0.38rem;
+  border: 1px solid transparent;
+}
+.nb-pg:hover { background: var(--paper2); border-color: var(--paper3); }
+.nb-pg.active { background: var(--ink); color: var(--paper); }
+.nb-pg .pgn { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nb-add-btn {
+  margin-top: 0.6rem; width: 100%;
+  font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ink4); background: transparent;
+  border: 1px dashed var(--paper3);
+  padding: 0.35rem; cursor: pointer; transition: all 0.18s;
+  font-family: 'Courier Prime', monospace;
+}
+.nb-add-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+.note-editor { background: var(--paper); border: 2px solid var(--ink); padding: 1.25rem; display: flex; flex-direction: column; position: relative; }
+.note-editor::after { content:''; position:absolute; inset:4px; border:1px solid rgba(26,23,16,0.1); pointer-events:none; }
+.ne-toolbar { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--paper3); flex-wrap: wrap; }
+.ne-title-inp {
+  font-family: 'Special Elite', serif; font-size: 1.05rem; color: var(--ink);
+  background: transparent; border: none; outline: none; flex: 1; min-width: 80px;
+}
+.ne-title-inp::placeholder { color: var(--ink4); }
+.tb-btn {
+  background: transparent; border: 1px solid var(--paper3);
+  padding: 0.17rem 0.42rem; font-size: 0.7rem; color: var(--ink3);
+  cursor: pointer; transition: all 0.15s; font-family: 'Courier Prime', monospace;
+}
+.tb-btn:hover { background: var(--paper2); border-color: var(--ink3); }
+.note-ta {
+  flex: 1; width: 100%; min-height: 360px;
+  background: transparent; border: none; resize: none;
+  font-family: 'Courier Prime', monospace; font-size: 0.82rem;
+  color: var(--ink); line-height: 2.05; outline: none;
+  background-image: repeating-linear-gradient(
+    transparent, transparent calc(2.05em - 1px),
+    var(--paper3) calc(2.05em - 1px), var(--paper3) 2.05em
+  );
+}
+.note-ta::placeholder { color: var(--ink4); font-style: italic; }
+.ne-footer {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 0.6rem; padding-top: 0.45rem; border-top: 1px solid var(--paper3);
+  font-size: 0.65rem; color: var(--ink4);
+}
+
+/* ══════════════════
+   MUSIC
+══════════════════ */
+.music-grid { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1.25rem; }
+@media (max-width: 620px) { .music-grid { grid-template-columns: 1fr; } }
+
+.vinyl-stage { display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.5rem 0; }
+.vinyl {
+  width: 148px; height: 148px; border-radius: 50%;
+  background: conic-gradient(from 0deg, #1a1710 0deg, #2e2b22 30deg, #1a1710 60deg, #2e2b22 90deg, #1a1710 120deg, #2e2b22 150deg, #1a1710 180deg, #2e2b22 210deg, #1a1710 240deg, #2e2b22 270deg, #1a1710 300deg, #2e2b22 330deg, #1a1710 360deg);
+  position: relative;
+  box-shadow: 0 4px 18px rgba(26,23,16,0.4);
+}
+.vinyl.spinning { animation: vspin 2.2s linear infinite; }
+@keyframes vspin { from { transform: rotate(0); } to { transform: rotate(360deg); } }
+.vinyl::before {
+  content: '';
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 36px; height: 36px; border-radius: 50%;
+  background: radial-gradient(circle, var(--rust), #8b3a1a);
+  border: 4px solid var(--paper2);
+}
+.vinyl::after {
+  content: '';
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  width: 108px; height: 108px; border-radius: 50%;
+  box-shadow: 0 0 0 5px rgba(255,255,255,0.04), 0 0 0 12px rgba(255,255,255,0.03), 0 0 0 20px rgba(255,255,255,0.015);
+}
+.np-name { font-family: 'Special Elite', serif; font-size: 1.1rem; color: var(--ink); text-align: center; letter-spacing: 0.03em; }
+.np-artist { font-style: italic; font-size: 0.76rem; color: var(--ink4); text-align: center; margin: 0.1rem 0 0.7rem; }
+.m-progress { height: 3px; background: var(--paper3); cursor: pointer; margin-bottom: 0.42rem; position: relative; width: 100%; }
+.m-fill { height: 100%; background: var(--ink); width: 0; transition: width 0.5s linear; }
+.m-time-row { display: flex; justify-content: space-between; font-size: 0.62rem; color: var(--ink4); margin-bottom: 0.75rem; }
+.m-controls { display: flex; align-items: center; justify-content: center; gap: 0.65rem; margin-bottom: 0.6rem; }
+.m-btn { background: transparent; border: none; cursor: pointer; color: var(--ink4); font-size: 0.95rem; line-height: 1; transition: color 0.15s; }
+.m-btn:hover { color: var(--ink); }
+.m-play-btn {
+  width: 40px; height: 40px;
+  border: 2px solid var(--ink);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--ink); font-size: 0.8rem;
+  background: transparent; cursor: pointer; transition: all 0.18s;
+}
+.m-play-btn:hover { background: var(--ink); color: var(--paper); }
+.vol-row { display: flex; align-items: center; gap: 0.5rem; width: 100%; }
+.vol-ico { font-size: 0.76rem; color: var(--ink4); }
+.vol-slider { flex: 1; -webkit-appearance: none; appearance: none; height: 3px; background: var(--paper3); outline: none; }
+.vol-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 11px; height: 11px; background: var(--ink); cursor: pointer; border-radius: 0; }
+
+.playlist { max-height: 400px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.08rem; }
+.track-item {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.48rem 0.55rem;
+  cursor: pointer; font-size: 0.74rem;
+  border: 1px solid transparent;
+  transition: background 0.15s;
+}
+.track-item:hover { background: var(--paper2); border-color: var(--paper3); }
+.track-item.active { background: var(--paper2); border-color: var(--paper3); font-style: italic; }
+.t-num { font-size: 0.6rem; color: var(--ink4); width: 14px; text-align: right; flex-shrink: 0; }
+.track-item.active .t-num { color: var(--rust); }
+.t-title { flex: 1; color: var(--ink3); }
+.track-item.active .t-title { color: var(--ink); }
+.t-artist { font-size: 0.66rem; color: var(--ink4); font-style: italic; }
+.t-dur { font-size: 0.62rem; color: var(--ink4); margin-left: 0.2rem; }
+
+/* ══════════════════
+   STATS
+══════════════════ */
+.stat-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 0.9rem; margin-bottom: 1.4rem; }
+.stat-card { background: var(--paper); border: 2px solid var(--ink); padding: 1.1rem; text-align: center; position: relative; }
+.stat-card::after { content:''; position:absolute; inset:4px; border:1px solid rgba(26,23,16,0.1); pointer-events:none; }
+.st-ico { font-size: 1.5rem; display: block; margin-bottom: 0.4rem; }
+.st-num { font-family: 'Special Elite', serif; font-size: 2rem; color: var(--ink); line-height: 1; }
+.st-lbl { font-style: italic; font-size: 0.67rem; color: var(--ink4); margin-top: 0.15rem; }
+
+.prog-section { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+@media (max-width: 560px) { .prog-section { grid-template-columns: 1fr; } }
+.prog-row { margin-bottom: 0.8rem; }
+.prog-label { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--ink3); margin-bottom: 0.25rem; }
+.prog-bar { height: 5px; background: var(--paper3); }
+.prog-fill { height: 100%; transition: width 0.9s ease; }
+
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 0.5rem; }
+.badge-item { background: var(--paper2); border: 1px solid var(--paper3); padding: 0.65rem 0.4rem; text-align: center; }
+.badge-item.earned { border-color: var(--gold); background: #f7f2e5; }
+.badge-item.locked { opacity: 0.32; filter: grayscale(1); }
+.badge-ico { font-size: 1.3rem; display: block; margin-bottom: 0.22rem; }
+.badge-name { font-style: italic; font-size: 0.6rem; color: var(--ink3); }
+.badge-item.earned .badge-name { color: var(--gold); }
+
+/* ══════════════════
+   TOAST & BURST
+══════════════════ */
+.toast {
+  position: fixed; bottom: 1.5rem; left: 50%;
+  transform: translateX(-50%) translateY(70px);
+  background: var(--ink); color: var(--paper);
+  font-size: 0.76rem; letter-spacing: 0.05em;
+  padding: 0.55rem 1.3rem;
+  z-index: 9999;
+  transition: transform 0.3s ease;
+  white-space: nowrap; pointer-events: none;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+.coin-burst {
+  position: fixed; top: 4.2rem; right: 1.5rem;
+  font-family: 'Special Elite', serif; font-size: 0.95rem; color: var(--gold);
+  z-index: 9999; opacity: 0; transform: translateY(0);
+  transition: opacity 0.3s, transform 0.7s ease;
+  pointer-events: none;
+}
+.coin-burst.show { opacity: 1; transform: translateY(-26px); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="brand" onclick="goTo('home')">COFFEE</div>
+  <div class="navlinks">
+    <button class="nl active" id="nl-home"  onclick="goTo('home')">Home</button>
+    <button class="nl"        id="nl-cafe"  onclick="goTo('cafe')">Café</button>
+    <button class="nl"        id="nl-study" onclick="goTo('study')">Study</button>
+    <button class="nl"        id="nl-notes" onclick="goTo('notes')">Notes</button>
+    <button class="nl"        id="nl-music" onclick="goTo('music')">Music</button>
+    <button class="nl"        id="nl-stats" onclick="goTo('stats')">Stats</button>
+  </div>
+  <div class="coin-pill">
+    <span class="num" id="coinDisplay">18</span>
+    <span class="lbl">coins</span>
+  </div>
+</nav>
+
+<!-- PAGES -->
+<div class="pages">
+
+<!-- HOME -->
+<div class="page active" id="pg-home">
+  <div style="min-height:calc(100vh - 54px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1.5rem 0;text-align:center;">
+    <div class="home-eyebrow">est. today &nbsp;·&nbsp; open now</div>
+    <div class="home-title">COF<span class="accent">FEE</span></div>
+    <div class="home-rule"></div>
+    <div class="home-sub">order your drink · take your seat<br>focus deep · earn coins · repeat</div>
+    <div class="home-cta">
+      <button class="btn primary" onclick="goTo('cafe')">☕ order a drink</button>
+      <button class="btn" onclick="goTo('study')">⏱ study room</button>
+    </div>
+    <div class="feat-grid">
+      <div class="feat" onclick="goTo('cafe')">
+        <span class="feat-ico">☕</span>
+        <div class="feat-name">The Café</div>
+        <p class="feat-desc">Order a drink to unlock your timer.</p>
+      </div>
+      <div class="feat" onclick="goTo('study')">
+        <span class="feat-ico">⏱</span>
+        <div class="feat-name">Pomodoro</div>
+        <p class="feat-desc">25-min focus sessions & breaks.</p>
+      </div>
+      <div class="feat" onclick="goTo('notes')">
+        <span class="feat-ico">📝</span>
+        <div class="feat-name">Notebook</div>
+        <p class="feat-desc">Multi-page lined study notes.</p>
+      </div>
+      <div class="feat" onclick="goTo('music')">
+        <span class="feat-ico">🎵</span>
+        <div class="feat-name">Record Player</div>
+        <p class="feat-desc">Lo-fi café playlist on vinyl.</p>
+      </div>
+    </div>
+  </div>
+  <div class="home-quote">"the secret of getting ahead is getting started"</div>
+</div>
+
+<!-- CAFÉ -->
+<div class="page" id="pg-cafe">
+  <div class="wrap">
+    <div class="pg-title">The Café Counter</div>
+    <div class="pg-sub">order a drink → it arrives → sit down → timer unlocks · earn coins through goals &amp; sessions</div>
+    <div class="cafe-grid">
+
+      <div class="card">
+        <div class="card-ttl">today's menu</div>
+        <div class="menu-grid" id="menuGrid">
+          <div class="mcard" data-cost="4"  data-emoji="☕" data-name="espresso"           onclick="orderDrink(this)"><span class="me">☕</span><span class="mn">espresso</span><span class="mc">4 coins</span></div>
+          <div class="mcard" data-cost="6"  data-emoji="🥛" data-name="vanilla latte"      onclick="orderDrink(this)"><span class="me">🥛</span><span class="mn">vanilla latte</span><span class="mc">6 coins</span></div>
+          <div class="mcard" data-cost="7"  data-emoji="🍵" data-name="matcha"              onclick="orderDrink(this)"><span class="me">🍵</span><span class="mn">matcha</span><span class="mc">7 coins</span></div>
+          <div class="mcard" data-cost="4"  data-emoji="🫖" data-name="chamomile tea"       onclick="orderDrink(this)"><span class="me">🫖</span><span class="mn">chamomile tea</span><span class="mc">4 coins</span></div>
+          <div class="mcard locked" data-cost="12" data-emoji="🍫" data-name="truffle hot choc"  onclick="orderDrink(this)"><span class="lock-ico">🔒</span><span class="me">🍫</span><span class="mn">truffle hot choc</span><span class="mc">12 coins</span><span class="need-coins">need 12</span></div>
+          <div class="mcard locked" data-cost="10" data-emoji="🥐" data-name="croissant + coffee" onclick="orderDrink(this)"><span class="lock-ico">🔒</span><span class="me">🥐</span><span class="mn">croissant + coffee</span><span class="mc">10 coins</span><span class="need-coins">need 10</span></div>
+          <div class="mcard locked" data-cost="15" data-emoji="🍰" data-name="cake + tea"         onclick="orderDrink(this)"><span class="lock-ico">🔒</span><span class="me">🍰</span><span class="mn">cake + tea</span><span class="mc">15 coins</span><span class="need-coins">need 15</span></div>
+          <div class="mcard locked" data-cost="20" data-emoji="🫧" data-name="window seat special" onclick="orderDrink(this)"><span class="lock-ico">🔒</span><span class="me">🫧</span><span class="mn">window seat</span><span class="mc">20 coins</span><span class="need-coins">need 20</span></div>
+        </div>
+        <div class="order-strip" id="orderStrip">
+          <span class="os-emoji" id="osEmoji">☕</span>
+          <div class="os-text" id="osText">preparing your order...</div>
+          <div class="os-bar-wrap"><div class="os-bar" id="osBar"></div></div>
+          <button class="os-seat-btn" id="osSeatBtn" onclick="sitDown()">✦ take your seat &amp; unlock the timer</button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:1.25rem;">
+
+        <div class="card">
+          <div class="card-ttl">your seat</div>
+          <div id="noSeatMsg" class="no-seat-msg">no drink ordered yet — browse the menu!</div>
+          <div id="seatInfoBox" style="display:none;">
+            <div class="seat-box">
+              <div class="seat-row">
+                <span class="seat-emoji" id="seatEmoji">☕</span>
+                <div>
+                  <div class="seat-name" id="seatNameEl">—</div>
+                  <div class="seat-sub">enjoy your drink ✦</div>
+                </div>
+              </div>
+              <button class="btn full primary" onclick="goTo('study')">→ go to study timer</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-ttl">how to earn coins</div>
+          <div class="earn-item"><span class="ei">⏱</span><div><div class="et">Complete a focus session</div><div class="ev">+5 coins per session</div></div></div>
+          <div class="earn-item"><span class="ei">🔁</span><div><div class="et">Complete a full set of 4</div><div class="ev">+3 bonus coins</div></div></div>
+          <div class="earn-item"><span class="ei">✦</span><div><div class="et">Complete a daily goal</div><div class="ev">+3 to +10 coins</div></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-ttl">order history</div>
+          <div class="hist-list" id="histList"><div style="font-style:italic;font-size:0.75rem;color:var(--ink4);text-align:center;padding:0.7rem 0">no orders yet</div></div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STUDY -->
+<div class="page" id="pg-study">
+  <div class="wrap">
+    <div class="pg-title">Study Room</div>
+    <div class="pg-sub">pomodoro timer + daily goals · complete sessions to earn café coins</div>
+    <div class="study-grid">
+
+      <div class="card">
+        <div class="card-ttl">pomodoro clock</div>
+
+        <div id="timerLockedView" class="timer-locked">
+          <span class="lock-cat">🐈</span>
+          <div class="lock-text">head to the café first —<br>order a drink to unlock your timer</div>
+          <button class="btn primary" onclick="goTo('cafe')">☕ go to café</button>
+        </div>
+
+        <div class="timer-active" id="timerActiveView">
+          <div class="mode-bar">
+            <button class="mode-btn active" id="modeBtn-focus" onclick="setMode(this,'focus',25)">Focus</button>
+            <button class="mode-btn" id="modeBtn-short" onclick="setMode(this,'short',5)">Short break</button>
+            <button class="mode-btn" id="modeBtn-long"  onclick="setMode(this,'long',15)">Long break</button>
+          </div>
+          <div class="timer-center">
+            <div class="ring-wrap">
+              <div class="ring-cat">🐱</div>
+              <svg class="ring-svg" viewBox="0 0 170 170">
+                <circle class="ring-track" cx="85" cy="85" r="72"/>
+                <circle class="ring-fill"  cx="85" cy="85" r="72" id="ringCircle"/>
+              </svg>
+              <div class="ring-text">
+                <div class="ring-digits" id="ringDigits">25:00</div>
+                <div class="ring-label"  id="ringLabel">focus</div>
+              </div>
+            </div>
+            <div class="timer-ctrl">
+              <button class="btn" onclick="resetTimer()">reset</button>
+              <button class="btn primary" id="startStopBtn" onclick="toggleTimer()">begin</button>
+            </div>
+            <div class="dots-row">
+              <div class="dot" id="dot0"></div>
+              <div class="dot" id="dot1"></div>
+              <div class="dot" id="dot2"></div>
+              <div class="dot" id="dot3"></div>
+              <span class="dots-label" id="dotsLabel">0 / 4</span>
+            </div>
+            <div class="drink-badge">
+              <span id="drinkEmoji">☕</span>&nbsp;<span id="drinkName">—</span>
+            </div>
+            <div class="earn-hint">✦ each session = +5 coins &nbsp;·&nbsp; full set = +3 bonus</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-ttl">today's goals</div>
+        <div class="goal-list" id="goalList"></div>
+        <div class="goal-add" style="margin-top:0.85rem;">
+          <input class="goal-inp" id="goalInput" placeholder="add a goal... (earns coins)" maxlength="70">
+          <button class="goal-add-btn" onclick="addGoal()">+ add</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- NOTES -->
+<div class="page" id="pg-notes">
+  <div class="wrap" style="max-width:860px;">
+    <div class="pg-title">Notebook</div>
+    <div class="pg-sub">your study notes, thoughts and ideas</div>
+    <div class="notes-layout">
+      <div class="nb-sidebar">
+        <div class="card-ttl">pages</div>
+        <div class="nb-page-list" id="nbPageList"></div>
+        <button class="nb-add-btn" onclick="addNotePage()">+ new page</button>
+      </div>
+      <div class="note-editor">
+        <div class="ne-toolbar">
+          <input class="ne-title-inp" id="noteTitle" placeholder="page title..." maxlength="40">
+          <button class="tb-btn" onclick="insertText('**','**')"><b>B</b></button>
+          <button class="tb-btn" onclick="insertText('_','_')"><i>I</i></button>
+          <button class="tb-btn" onclick="insertText('• ','')">list</button>
+          <button class="tb-btn" onclick="insertText('[ ] ','')">todo</button>
+          <button class="tb-btn" onclick="clearCurrentNote()">clear</button>
+        </div>
+        <textarea class="note-ta" id="noteArea" placeholder="begin writing here..."></textarea>
+        <div class="ne-footer">
+          <span id="wordCount">0 words</span>
+          <span style="color:var(--sage);" id="saveStatus">✓ saved</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MUSIC -->
+<div class="page" id="pg-music">
+  <div class="wrap" style="max-width:860px;">
+    <div class="pg-title">Record Player</div>
+    <div class="pg-sub">lo-fi café ambience while you work</div>
+    <div class="music-grid">
+      <div class="card">
+        <div class="card-ttl">now playing</div>
+        <div class="vinyl-stage">
+          <div class="vinyl" id="vinylEl"></div>
+          <div style="width:100%;">
+            <div class="np-name"   id="npName">Café au Lait Morning</div>
+            <div class="np-artist" id="npArtist">Lo-fi Boulangerie</div>
+            <div class="m-progress" onclick="seekTrack(event,this)"><div class="m-fill" id="trackFill"></div></div>
+            <div class="m-time-row"><span id="timeCurrent">0:00</span><span id="timeTotal">3:42</span></div>
+            <div class="m-controls">
+              <button class="m-btn" onclick="prevTrack()">⏮</button>
+              <button class="m-play-btn" id="playPauseBtn" onclick="toggleMusic()">▶</button>
+              <button class="m-btn" onclick="nextTrack()">⏭</button>
+            </div>
+            <div class="vol-row">
+              <span class="vol-ico">🔈</span>
+              <input type="range" class="vol-slider" min="0" max="100" value="70">
+              <span class="vol-ico">🔊</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-ttl">playlist — cozy study sessions</div>
+        <div class="playlist" id="playlistEl"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="page" id="pg-stats">
+  <div class="wrap" style="max-width:860px;">
+    <div class="pg-title">Your Progress</div>
+    <div class="pg-sub">how your study sessions are going</div>
+    <div class="stat-cards">
+      <div class="stat-card"><span class="st-ico">⏱</span><div class="st-num" id="stSessions">0</div><div class="st-lbl">focus sessions</div></div>
+      <div class="stat-card"><span class="st-ico">🕐</span><div class="st-num" id="stMins">0</div><div class="st-lbl">minutes focused</div></div>
+      <div class="stat-card"><span class="st-ico">✦</span> <div class="st-num" id="stGoals">0</div><div class="st-lbl">goals completed</div></div>
+      <div class="stat-card"><span class="st-ico">☕</span><div class="st-num" id="stDrinks">0</div><div class="st-lbl">drinks ordered</div></div>
+      <div class="stat-card"><span class="st-ico">🪙</span><div class="st-num" id="stEarned">18</div><div class="st-lbl">coins earned total</div></div>
+      <div class="stat-card"><span class="st-ico">🔥</span><div class="st-num" id="stStreak">0</div><div class="st-lbl">session streak</div></div>
+    </div>
+    <div class="prog-section">
+      <div class="card">
+        <div class="card-ttl">daily targets</div>
+        <div class="prog-row"><div class="prog-label"><span>sessions (goal: 8)</span><span id="pvSess">0/8</span></div><div class="prog-bar"><div class="prog-fill" id="pbSess" style="background:var(--ink);width:0%"></div></div></div>
+        <div class="prog-row"><div class="prog-label"><span>focus time (goal: 120 min)</span><span id="pvTime">0/120</span></div><div class="prog-bar"><div class="prog-fill" id="pbTime" style="background:var(--sage);width:0%"></div></div></div>
+        <div class="prog-row"><div class="prog-label"><span>goals completed (goal: 3)</span><span id="pvGoals">0/3</span></div><div class="prog-bar"><div class="prog-fill" id="pbGoals" style="background:var(--rust);width:0%"></div></div></div>
+        <div class="prog-row" style="margin-bottom:0"><div class="prog-label"><span>coins earned (goal: 50)</span><span id="pvCoins">18/50</span></div><div class="prog-bar"><div class="prog-fill" id="pbCoins" style="background:var(--gold);width:36%"></div></div></div>
+      </div>
+      <div class="card">
+        <div class="card-ttl">badges</div>
+        <div class="badge-grid" id="badgeGridEl"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /pages -->
+
+<div class="coin-burst" id="coinBurst">+5 coins</div>
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ════════════════════════════════════════
+// ALL STATE IN ONE PLACE
+// ════════════════════════════════════════
+var state = {
+  coins: 18,
+  totalEarned: 18,
+  timerUnlocked: false,
+  drinkOrdering: false,
+  currentDrink: null,
+  drinksOrdered: 0,
+  history: [],
+
+  mode: 'focus',
+  totalSecs: 1500,
+  remSecs: 1500,
+  running: false,
+  interval: null,
+  dots: 0,
+  sessions: 0,
+  focusSecs: 0,
+
+  goals: [
+    { text: 'Complete 2 pomodoro sessions', reward: 6,  done: false },
+    { text: 'Review today\'s study notes',   reward: 4,  done: false },
+    { text: 'Finish one chapter or topic',   reward: 8,  done: false }
+  ],
+  goalsDone: 0,
+
+  notes: [
+    { title: 'Session Notes', body: '' },
+    { title: 'Ideas',         body: '' }
+  ],
+  activeNote: 0,
+
+  trackIndex: 0,
+  musicPlaying: false,
+  trackProgress: 0,
+  trackInterval: null
+};
+
+var TRACKS = [
+  { title: 'Café au Lait Morning',     artist: 'Lo-fi Boulangerie',  dur: '3:42', secs: 222 },
+  { title: 'Rain on Old Windows',      artist: 'Gris & Nuit',         dur: '4:15', secs: 255 },
+  { title: 'Ink & Paper',              artist: 'Le Quartier Latin',   dur: '3:58', secs: 238 },
+  { title: 'Typewriter Waltz',         artist: 'Marguerite Soleil',   dur: '5:02', secs: 302 },
+  { title: 'Afternoon in the Atelier', artist: 'Lo-fi Boulangerie',  dur: '4:33', secs: 273 },
+  { title: 'Pressed Flowers',          artist: 'Heure Douce',         dur: '3:27', secs: 207 },
+  { title: 'Mist & Morning Bread',     artist: 'Soleil Calme',        dur: '4:05', secs: 245 },
+  { title: 'Bibliotheque at Noon',     artist: 'Le Quartier Latin',   dur: '5:18', secs: 318 }
+];
+
+var BADGES = [
+  { ico: '☕', name: 'First Sip',      check: function(){ return state.drinksOrdered >= 1; } },
+  { ico: '⏱', name: 'First Session',  check: function(){ return state.sessions >= 1; } },
+  { ico: '🔥', name: 'On a Roll',      check: function(){ return state.sessions >= 4; } },
+  { ico: '📚', name: 'Deep Work',      check: function(){ return Math.floor(state.focusSecs/60) >= 60; } },
+  { ico: '✦',  name: 'Goal Getter',    check: function(){ return state.goalsDone >= 3; } },
+  { ico: '🪙', name: 'Coin Hoarder',   check: function(){ return state.totalEarned >= 30; } },
+  { ico: '🎓', name: 'Scholar',        check: function(){ return state.sessions >= 10; } },
+  { ico: '🌟', name: 'Star Student',   check: function(){ return state.sessions >= 20; } }
+];
+
+var CIRC = 2 * Math.PI * 72;
+
+// ════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════
+function goTo(page) {
+  var pages = document.querySelectorAll('.page');
+  for (var i = 0; i < pages.length; i++) pages[i].classList.remove('active');
+
+  var btns = document.querySelectorAll('.nl');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
+
+  document.getElementById('pg-' + page).classList.add('active');
+  document.getElementById('nl-' + page).classList.add('active');
+
+  if (page === 'stats') renderStats();
+  if (page === 'notes') renderNotes();
+  if (page === 'music') renderPlaylist();
+}
+
+// ════════════════════════════════════════
+// COINS
+// ════════════════════════════════════════
+function updateCoinDisplay() {
+  document.getElementById('coinDisplay').textContent = state.coins;
+  var cards = document.querySelectorAll('.mcard');
+  for (var i = 0; i < cards.length; i++) {
+    var card = cards[i];
+    if (card.classList.contains('ordering') || card.classList.contains('served')) continue;
+    var cost = parseInt(card.getAttribute('data-cost'));
+    var tooLow = cost > state.coins;
+    if (tooLow) {
+      card.classList.add('locked');
+    } else {
+      card.classList.remove('locked');
+    }
+    var lockIco = card.querySelector('.lock-ico');
+    var needEl  = card.querySelector('.need-coins');
+    if (lockIco) lockIco.style.display = tooLow ? '' : 'none';
+    if (needEl)  needEl.style.display  = tooLow ? '' : 'none';
+  }
+}
+
+function earnCoins(amount, msg) {
+  state.coins += amount;
+  state.totalEarned += amount;
+  updateCoinDisplay();
+  var burst = document.getElementById('coinBurst');
+  burst.textContent = '+' + amount + ' coins ✦';
+  burst.classList.add('show');
+  setTimeout(function() { burst.classList.remove('show'); }, 950);
+  if (msg) showToast(msg);
+}
+
+// ════════════════════════════════════════
+// ORDERING FLOW
+// ════════════════════════════════════════
+function orderDrink(card) {
+  if (card.classList.contains('locked'))   { showToast('not enough coins — finish your goals!'); return; }
+  if (card.classList.contains('ordering')) { return; }
+  if (card.classList.contains('served'))   { return; }
+  if (state.drinkOrdering)                 { showToast('a drink is already being prepared!'); return; }
+  if (state.timerUnlocked)                 { showToast('finish your current study session first!'); return; }
+
+  var cost = parseInt(card.getAttribute('data-cost'));
+  if (state.coins < cost) { showToast('not enough coins!'); return; }
+
+  state.coins -= cost;
+  state.drinkOrdering = true;
+  state.currentDrink = {
+    emoji: card.getAttribute('data-emoji'),
+    name:  card.getAttribute('data-name')
+  };
+  state.drinksOrdered++;
+  updateCoinDisplay();
+
+  // mark card
+  card.classList.add('ordering');
+  card.querySelector('.mc').textContent = 'preparing...';
+
+  // show strip
+  var strip = document.getElementById('orderStrip');
+  document.getElementById('osEmoji').textContent = state.currentDrink.emoji;
+  document.getElementById('osText').textContent  = 'preparing your ' + state.currentDrink.name + '...';
+  document.getElementById('osSeatBtn').style.display = 'none';
+  strip.classList.add('visible');
+
+  // animate bar
+  var bar = document.getElementById('osBar');
+  bar.style.width = '0%';
+  setTimeout(function() { bar.style.width = '100%'; }, 50);
+
+  // after 3 seconds, drink is ready
+  setTimeout(function() {
+    card.classList.remove('ordering');
+    card.classList.add('served');
+    card.querySelector('.mc').textContent = '✓ served';
+
+    document.getElementById('osText').textContent = state.currentDrink.name + ' is ready! ✦';
+    document.getElementById('osSeatBtn').style.display = 'block';
+
+    state.drinkOrdering = false;
+
+    // add to history
+    var now = new Date();
+    var timeStr = now.getHours().toString().padStart(2,'0') + ':' + now.getMinutes().toString().padStart(2,'0');
+    state.history.unshift({ emoji: state.currentDrink.emoji, name: state.currentDrink.name, time: timeStr });
+    renderHistory();
+    showToast(state.currentDrink.emoji + ' ' + state.currentDrink.name + ' is ready — take your seat!');
+  }, 3000);
+}
+
+function sitDown() {
+  if (!state.currentDrink) return;
+
+  // ── UNLOCK THE TIMER ──
+  state.timerUnlocked = true;
+
+  // update seat display on cafe page
+  document.getElementById('noSeatMsg').style.display = 'none';
+  document.getElementById('seatInfoBox').style.display = 'block';
+  document.getElementById('seatEmoji').textContent = state.currentDrink.emoji;
+  document.getElementById('seatNameEl').textContent = state.currentDrink.name;
+
+  // hide order strip
+  document.getElementById('orderStrip').classList.remove('visible');
+
+  // ── SHOW TIMER ON STUDY PAGE ──
+  document.getElementById('timerLockedView').style.display = 'none';
+  document.getElementById('timerActiveView').style.display = 'block';
+  document.getElementById('timerActiveView').classList.add('show');
+  document.getElementById('drinkEmoji').textContent = state.currentDrink.emoji;
+  document.getElementById('drinkName').textContent  = state.currentDrink.name;
+
+  showToast('settled in with your ' + state.currentDrink.name + ' — begin when ready!');
+}
+
+function renderHistory() {
+  var list = document.getElementById('histList');
+  if (state.history.length === 0) {
+    list.innerHTML = '<div style="font-style:italic;font-size:0.75rem;color:var(--ink4);text-align:center;padding:0.7rem 0">no orders yet</div>';
+    return;
+  }
+  var html = '';
+  for (var i = 0; i < state.history.length; i++) {
+    var h = state.history[i];
+    html += '<div class="hist-item"><span class="he">' + h.emoji + '</span><span class="hn">' + h.name + '</span><span class="ht">' + h.time + '</span></div>';
+  }
+  list.innerHTML = html;
+}
+
+// ════════════════════════════════════════
+// TIMER
+// ════════════════════════════════════════
+function setMode(btn, mode, mins) {
+  if (state.running) {
+    clearInterval(state.interval);
+    state.running = false;
+  }
+  state.mode = mode;
+  state.totalSecs = mins * 60;
+  state.remSecs   = mins * 60;
+
+  var modeBtns = document.querySelectorAll('.mode-btn');
+  for (var i = 0; i < modeBtns.length; i++) modeBtns[i].classList.remove('active');
+  btn.classList.add('active');
+
+  var labels = { focus: 'focus', short: 'short break', long: 'long break' };
+  document.getElementById('ringLabel').textContent = labels[mode];
+  document.getElementById('startStopBtn').textContent = 'begin';
+
+  var circle = document.getElementById('ringCircle');
+  if (mode !== 'focus') { circle.classList.add('break'); }
+  else { circle.classList.remove('break'); }
+
+  updateTimerDisplay();
+  updateRingCircle();
+}
+
+function toggleTimer() {
+  if (!state.timerUnlocked) {
+    showToast('order a drink first from the café! ☕');
+    return;
+  }
+  if (state.running) {
+    clearInterval(state.interval);
+    state.running = false;
+    document.getElementById('startStopBtn').textContent = 'resume';
+  } else {
+    state.running = true;
+    document.getElementById('startStopBtn').textContent = 'pause';
+    state.interval = setInterval(timerTick, 1000);
+  }
+}
+
+function timerTick() {
+  state.remSecs--;
+  if (state.remSecs < 0) {
+    clearInterval(state.interval);
+    state.running = false;
+    onTimerComplete();
+    return;
+  }
+  updateTimerDisplay();
+  updateRingCircle();
+  if (state.mode === 'focus') {
+    state.focusSecs++;
+  }
+  updateDots();
+}
+
+function onTimerComplete() {
+  if (state.mode === 'focus') {
+    state.sessions++;
+    state.dots = Math.min(state.dots + 1, 4);
+    earnCoins(5, '🎉 session done! +5 coins');
+    updateDots();
+    if (state.dots >= 4) {
+      state.dots = 0;
+      updateDots();
+      earnCoins(3, '✨ full set bonus! +3 coins');
+    }
+  } else {
+    showToast('break over — back to the books!');
+  }
+  state.remSecs = state.totalSecs;
+  document.getElementById('startStopBtn').textContent = 'begin';
+  updateTimerDisplay();
+  updateRingCircle();
+}
+
+function resetTimer() {
+  clearInterval(state.interval);
+  state.running = false;
+  state.remSecs = state.totalSecs;
+  document.getElementById('startStopBtn').textContent = 'begin';
+  updateTimerDisplay();
+  updateRingCircle();
+}
+
+function updateTimerDisplay() {
+  var m = Math.floor(state.remSecs / 60);
+  var s = state.remSecs % 60;
+  document.getElementById('ringDigits').textContent =
+    (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+}
+
+function updateRingCircle() {
+  var circle = document.getElementById('ringCircle');
+  var offset = CIRC * (1 - state.remSecs / state.totalSecs);
+  circle.style.strokeDasharray  = CIRC;
+  circle.style.strokeDashoffset = offset;
+}
+
+function updateDots() {
+  for (var i = 0; i < 4; i++) {
+    var d = document.getElementById('dot' + i);
+    d.classList.remove('done', 'current');
+    if (i < state.dots) d.classList.add('done');
+    else if (i === state.dots && state.running && state.mode === 'focus') d.classList.add('current');
+  }
+  document.getElementById('dotsLabel').textContent = state.dots + ' / 4';
+}
+
+// ════════════════════════════════════════
+// GOALS
+// ════════════════════════════════════════
+function renderGoals() {
+  var list = document.getElementById('goalList');
+  list.innerHTML = '';
+  for (var i = 0; i < state.goals.length; i++) {
+    var g = state.goals[i];
+    var div = document.createElement('div');
+    div.className = 'goal-item' + (g.done ? ' done' : '');
+    div.setAttribute('data-index', i);
+    div.innerHTML =
+      '<div class="goal-check">' + (g.done ? '✓' : '') + '</div>' +
+      '<span class="goal-text">' + g.text + '</span>' +
+      '<span class="goal-reward">' + (g.done ? 'done' : '+' + g.reward + '✦') + '</span>';
+    div.onclick = (function(idx) {
+      return function() { completeGoal(idx); };
+    })(i);
+    list.appendChild(div);
+  }
+}
+
+function completeGoal(i) {
+  if (state.goals[i].done) return;
+  state.goals[i].done = true;
+  state.goalsDone++;
+  earnCoins(state.goals[i].reward, '✦ goal done! +' + state.goals[i].reward + ' coins');
+  renderGoals();
+}
+
+function addGoal() {
+  var inp = document.getElementById('goalInput');
+  var text = inp.value.trim();
+  if (!text) return;
+  var reward = Math.floor(Math.random() * 6) + 3;
+  state.goals.push({ text: text, reward: reward, done: false });
+  inp.value = '';
+  renderGoals();
+  showToast('goal added — worth +' + reward + ' coins');
+}
+
+document.getElementById('goalInput').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') addGoal();
+});
+
+// ════════════════════════════════════════
+// NOTES
+// ════════════════════════════════════════
+function renderNotes() {
+  var pageList = document.getElementById('nbPageList');
+  pageList.innerHTML = '';
+  for (var i = 0; i < state.notes.length; i++) {
+    var btn = document.createElement('div');
+    btn.className = 'nb-pg' + (i === state.activeNote ? ' active' : '');
+    btn.innerHTML = '<span>📄</span><span class="pgn">' + (state.notes[i].title || 'Untitled') + '</span>';
+    btn.onclick = (function(idx) { return function() { switchNote(idx); }; })(i);
+    pageList.appendChild(btn);
+  }
+  document.getElementById('noteTitle').value = state.notes[state.activeNote].title || '';
+  document.getElementById('noteArea').value  = state.notes[state.activeNote].body  || '';
+  updateWordCount();
+}
+
+function switchNote(i) {
+  saveCurrentNote();
+  state.activeNote = i;
+  renderNotes();
+}
+
+function saveCurrentNote() {
+  state.notes[state.activeNote].title = document.getElementById('noteTitle').value;
+  state.notes[state.activeNote].body  = document.getElementById('noteArea').value;
+  document.getElementById('saveStatus').textContent = '✓ saved';
+}
+
+function updateWordCount() {
+  var words = document.getElementById('noteArea').value.trim().split(/\s+/).filter(function(w){ return w.length > 0; }).length;
+  document.getElementById('wordCount').textContent = words + (words === 1 ? ' word' : ' words');
+}
+
+function addNotePage() {
+  saveCurrentNote();
+  state.notes.push({ title: 'Page ' + (state.notes.length + 1), body: '' });
+  state.activeNote = state.notes.length - 1;
+  renderNotes();
+}
+
+function clearCurrentNote() {
+  document.getElementById('noteArea').value = '';
+  saveCurrentNote();
+  updateWordCount();
+}
+
+function insertText(before, after) {
+  var ta = document.getElementById('noteArea');
+  var start = ta.selectionStart;
+  var end   = ta.selectionEnd;
+  var selected = ta.value.substring(start, end);
+  ta.value = ta.value.substring(0, start) + before + selected + after + ta.value.substring(end);
+  ta.selectionStart = start + before.length;
+  ta.selectionEnd   = start + before.length + selected.length;
+  ta.focus();
+  saveCurrentNote();
+  updateWordCount();
+}
+
+document.getElementById('noteArea').addEventListener('input', function() { saveCurrentNote(); updateWordCount(); });
+document.getElementById('noteTitle').addEventListener('input', function() { saveCurrentNote(); renderNotes(); });
+
+// ════════════════════════════════════════
+// MUSIC
+// ════════════════════════════════════════
+function renderPlaylist() {
+  var pl = document.getElementById('playlistEl');
+  pl.innerHTML = '';
+  for (var i = 0; i < TRACKS.length; i++) {
+    var t = TRACKS[i];
+    var div = document.createElement('div');
+    div.className = 'track-item' + (i === state.trackIndex ? ' active' : '');
+    div.innerHTML =
+      '<span class="t-num">' + (i + 1) + '</span>' +
+      '<span class="t-title">' + t.title + '</span>' +
+      '<span class="t-artist">' + t.artist + '</span>' +
+      '<span class="t-dur">' + t.dur + '</span>';
+    div.onclick = (function(idx) { return function() { selectTrack(idx); }; })(i);
+    pl.appendChild(div);
+  }
+  document.getElementById('npName').textContent   = TRACKS[state.trackIndex].title;
+  document.getElementById('npArtist').textContent = TRACKS[state.trackIndex].artist;
+  document.getElementById('timeTotal').textContent = TRACKS[state.trackIndex].dur;
+}
+
+function selectTrack(i) {
+  state.trackIndex    = i;
+  state.trackProgress = 0;
+  document.getElementById('trackFill').style.width   = '0%';
+  document.getElementById('timeCurrent').textContent = '0:00';
+  renderPlaylist();
+  if (state.musicPlaying) startTrackProgress();
+}
+
+function toggleMusic() {
+  state.musicPlaying = !state.musicPlaying;
+  var btn   = document.getElementById('playPauseBtn');
+  var vinyl = document.getElementById('vinylEl');
+  if (state.musicPlaying) {
+    btn.textContent = '⏸';
+    vinyl.classList.add('spinning');
+    startTrackProgress();
+  } else {
+    btn.textContent = '▶';
+    vinyl.classList.remove('spinning');
+    clearInterval(state.trackInterval);
+  }
+}
+
+function startTrackProgress() {
+  clearInterval(state.trackInterval);
+  var totalSecs = TRACKS[state.trackIndex].secs;
+  state.trackInterval = setInterval(function() {
+    state.trackProgress = Math.min(state.trackProgress + 0.4, 100);
+    document.getElementById('trackFill').style.width = state.trackProgress + '%';
+    var elapsed = Math.floor((state.trackProgress / 100) * totalSecs);
+    var m = Math.floor(elapsed / 60);
+    var s = elapsed % 60;
+    document.getElementById('timeCurrent').textContent = m + ':' + (s < 10 ? '0' : '') + s;
+    if (state.trackProgress >= 100) nextTrack();
+  }, 300);
+}
+
+function nextTrack() { selectTrack((state.trackIndex + 1) % TRACKS.length); }
+function prevTrack() { selectTrack((state.trackIndex - 1 + TRACKS.length) % TRACKS.length); }
+
+function seekTrack(e, el) {
+  var rect = el.getBoundingClientRect();
+  state.trackProgress = ((e.clientX - rect.left) / rect.width) * 100;
+  document.getElementById('trackFill').style.width = state.trackProgress + '%';
+}
+
+// ════════════════════════════════════════
+// STATS
+// ════════════════════════════════════════
+function renderStats() {
+  document.getElementById('stSessions').textContent = state.sessions;
+  document.getElementById('stMins').textContent     = Math.floor(state.focusSecs / 60);
+  document.getElementById('stGoals').textContent    = state.goalsDone;
+  document.getElementById('stDrinks').textContent   = state.drinksOrdered;
+  document.getElementById('stEarned').textContent   = state.totalEarned;
+  document.getElementById('stStreak').textContent   = state.dots;
+
+  function setBar(pvId, pbId, val, max) {
+    var pct = Math.min((val / max) * 100, 100);
+    document.getElementById(pvId).textContent = val + '/' + max;
+    document.getElementById(pbId).style.width = pct + '%';
+  }
+  setBar('pvSess',  'pbSess',  state.sessions,                     8);
+  setBar('pvTime',  'pbTime',  Math.floor(state.focusSecs / 60),   120);
+  setBar('pvGoals', 'pbGoals', state.goalsDone,                    3);
+  setBar('pvCoins', 'pbCoins', state.totalEarned,                  50);
+
+  var grid = document.getElementById('badgeGridEl');
+  grid.innerHTML = '';
+  for (var i = 0; i < BADGES.length; i++) {
+    var b = BADGES[i];
+    var earned = b.check();
+    var div = document.createElement('div');
+    div.className = 'badge-item ' + (earned ? 'earned' : 'locked');
+    div.innerHTML = '<span class="badge-ico">' + b.ico + '</span><div class="badge-name">' + b.name + '</div>';
+    grid.appendChild(div);
+  }
+}
+
+// ════════════════════════════════════════
+// TOAST
+// ════════════════════════════════════════
+function showToast(msg) {
+  var t = document.getElementById('toastEl');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function() { t.classList.remove('show'); }, 3200);
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+updateCoinDisplay();
+renderGoals();
+renderPlaylist();
+renderNotes();
+updateTimerDisplay();
+updateRingCircle();
+</script>
+</body>
+</html>
